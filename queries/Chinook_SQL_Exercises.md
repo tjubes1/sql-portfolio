@@ -16,28 +16,52 @@ Practice set for DBeaver's sample database (Chinook, a fictional music store). C
 ## Section 1: Writing Queries (SELECT, WHERE, BETWEEN, IN, NULL)
 
 **1.1** List every column and every row from the Genre table.
+SELECT *
+FROM Genre;
 
 **1.2** Show only FirstName, LastName, and Country for every customer.
+SELECT FirstName, LastName, Country
+FROM Customer
 
 **1.3** Find all customers from Brazil.
 *Hint: Text values go in single quotes.*
+SELECT FirstName, LastName
+FROM Customer
+WHERE Country = 'Brazil';
 
 **1.4** Find customers who are in the USA with the state CA, OR who are in Canada. Show FirstName, LastName, Country, State.
 *Hint: Use parentheses so AND and OR group the way you intend.*
+SELECT FirstName, LastName, Country, State
+FROM Customer
+WHERE Country = 'USA' and State = 'CA' 
+OR Country = 'Canada' ;
 
 **1.5** How many tracks are between 200,000 and 300,000 milliseconds long (inclusive)?
 *Hint: BETWEEN includes both ends.*
+SELECT COUNT(TrackId)
+FROM Track 
+WHERE Milliseconds BETWEEN 200000 and 300000 ;
 
 **1.6** Find customers from Germany, France, or Brazil using IN. Show FirstName, LastName, Country.
+SELECT FirstName, LastName, Country
+FROM Customer
+WHERE Country IN ('Germany', 'France', 'Brazil')
 
 **1.7** Find customers who are NOT from the USA. Show FirstName, LastName, Country.
 *Hint: You can also write Country <> 'USA'.*
+SELECT FirstName, LastName, Country
+FROM Customer
+WHERE Country NOT IN('USA') ;
 
 **1.8** Find customers whose last name starts with the letter S.
 *Hint: % matches any number of characters.*
+SELECT FirstName, LastName
+FROM Customer
+WHERE LastName LIKE 'S%' ;
 
 **1.9** Find customers who have no Company recorded. Show FirstName, LastName, Company.
 *Hint: Try = NULL first and see what happens. NULL needs IS NULL.*
+
 
 **1.10** Find customers who DO have a State recorded.
 
