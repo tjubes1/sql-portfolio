@@ -61,9 +61,15 @@ WHERE LastName LIKE 'S%' ;
 
 **1.9** Find customers who have no Company recorded. Show FirstName, LastName, Company.
 *Hint: Try = NULL first and see what happens. NULL needs IS NULL.*
+SELECT FirstName, LastName, Company
+FROM Customer
+WHERE Company IS NULL;
 
 
 **1.10** Find customers who DO have a State recorded.
+SELECT FirstName, LastName, Company, State
+FROM Customer
+WHERE STATE IS NOT NULL;
 
 **1.11** Show 10 tracks that have no Composer listed. Show TrackId and Name.
 
