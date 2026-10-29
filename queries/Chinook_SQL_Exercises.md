@@ -72,9 +72,17 @@ FROM Customer
 WHERE STATE IS NOT NULL;
 
 **1.11** Show 10 tracks that have no Composer listed. Show TrackId and Name.
+SELECT TrackId, Name
+FROM Track 
+Where Composer IS NULL LIMIT 10;
 
 **1.12** Find invoices from the year 2010 with a Total above 10. InvoiceDate is stored as text like '2010-03-05 00:00:00'.
 *Hint: Dates are text in SQLite, so you can compare them as strings.*
+SELECT *
+FROM Invoice 
+WHERE InvoiceDate LIKE '2010%' AND Total >= 10;
+
+Can also use BETWEEN for dates
 
 
 ## Section 2: Ordering, Grouping, and Aggregate Functions
