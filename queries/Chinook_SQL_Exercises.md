@@ -213,31 +213,72 @@ NATURAL JOIN Artist ar;
 
 **4.1** Find tracks longer than the average track length. Show Name and Milliseconds.
 *Hint: The inner query returns one number the outer query compares against.*
+SELECT Name, Milliseconds 
+FROM Track 
+WHERE Milliseconds > (SELECT AVG(Milliseconds) FROM TRACK)
+ORDER BY Milliseconds DESC LIMIT 20;
 
 **4.2** Using IN with a subquery, find customers who have at least one invoice over 20. Show distinct FirstName and LastName.
+SELECT DISTINCT FirstName, LastName
+FROM Customer
+WHERE CustomerId IN 
+(SELECT CustomerId FROM Invoice WHERE Total > 20);
 
 **4.3** Find artists that have albums, using IN with a subquery. Then find those without albums using NOT IN. Compare with your LEFT JOIN answers.
 *Hint: NOT IN returns nothing if the subquery contains a NULL, so be careful with it.*
+SELECT Name FROM Artist WHERE ArtistId IN 
+	(SELECT ArtistId FROM Album);
+SELECT Name FROM Artist WHERE ArtistId NOT IN 
+	(SELECT ArtistId FROM Album);
 
 **4.4** Use a subquery in FROM (a derived table) to calculate each customer's total spending, then find the average of those totals.
 *Hint: A subquery in FROM must have an alias.*
+SELECT AVG(total_spent) as avg_customer_spend
+FROM (SELECT CustomerId, SUM(Total) as total_spent FROM Invoice GROUP BY CustomerId) AS customer_totals;
 
 **4.5** Show each invoice's InvoiceId and Total, plus a column for how far it is from the average invoice Total. Alias the new column difference_from_avg.
 *Hint: AS gives a column or table a readable name.*
+SELECT InvoiceId, Total, Total - (SELECT AVG(Total) FROM Invoice) AS difference_from_avg 
+FROM Invoice 
+LIMIT 15;
 
 **4.6** Using table aliases, list track names with their album titles for album 1. Use AS for both tables.
+SELECT t.Name as track_name, a.Title AS album_title
+FROM Track t 
+INNER JOIN Album a ON t.AlbumId = a.AlbumId 
+WHERE a.AlbumId = 1;
 
 **4.7** UNION: list every distinct city that appears in either Customer or Employee.
 *Hint: UNION removes duplicates.*
+SELECT City FROM Customer 
+UNION
+SELECT City FROM Employee
+ORDER BY City;
+
 
 **4.8** UNION ALL: run the same query with UNION ALL and compare the row counts. What changed?
 *Hint: UNION ALL keeps duplicates and is faster.*
+SELECT City FROM Customer 
+UNION ALL
+SELECT City FROM Employee
+ORDER BY City;
+
 
 **4.9** UNION with labels: combine customers and employees into one list showing FirstName, LastName, and a column named role that says 'Customer' or 'Employee'.
 *Hint: Both queries need the same number of columns, in a compatible order.*
+SELECT FirstName, LastName, 'Customer' AS role
+FROM Customer 
+UNION ALL 
+SELECT FirstName, LastName, 'Employee' AS role
+FROM Employee
+ORDER BY LastName;
 
 **4.10** Challenge: find tracks priced above the average price of their own genre (a correlated subquery). Show 20 rows with Name, GenreId, UnitPrice.
 *Hint: The inner query refers to the outer row, so it runs per row.*
+SELECT t.Name, t.GenreId, t.UnitPrice 
+FROM Track t 
+WHERE t.UnitPrice > (SELECT AVG(t2.UnitPrice) FROM Track t2 WHERE t2.GenreId = t.GenreId) 
+LIMIT 20;
 
 
 ## Section 5: Adding, Updating, and Deleting Data (practice copies only)
@@ -245,25 +286,54 @@ NATURAL JOIN Artist ar;
 These change data. Do them on the Practice_ copies only, and run them in order. If you make a mistake, drop the practice tables and start again. Make sure DBeaver is in auto-commit mode unless the exercise says otherwise.
 
 **5.1** Make a practice copy of the Genre table so the original stays safe.
-*Hint: Never practice INSERT, UPDATE, or DELETE on the real tables. Always work on copies.*
+CREATE TABLE Practice_Genre 
+AS SELECT *
+FROM GENRE;
 
 **5.2** Insert one new genre with GenreId 26 and the name 'Synthwave' into Practice_Genre.
 *Hint: Listing the column names makes the insert safer if the table changes.*
+INSERT INTO Practice_Genre (GenreId, Name)
+VALUES (26, 'Synthwave'); 
 
 **5.3** Insert two genres in one statement: GenreId 27 'Lo-Fi' and GenreId 28 'Hyperpop'.
+INSERT INTO Practice_Genre (GenreId, Name)
+VALUES (27, 'Lo-Fi'), (28, 'Hyperpop'); 
 
 **5.4** Make a practice copy of the Customer table.
+CREATE TABLE Practice_Customer
+AS SELECT * 
+FROM Customer;
 
 **5.5** INSERT ... SELECT: create an empty table with the same columns as Customer, then insert only the Brazilian customers into it.
 *Hint: WHERE 1 = 0 is always false, so it copies the structure without any rows.*
+CREATE TABLE Practice_Brazil 
+AS SELECT * 
+FROM Customer WHERE 1 = 0;
+INSERT INTO Practice_Brazil 
+SELECT * 
+FROM Customer 
+WHERE Country = 'Brazil';
 
 **5.6** UPDATE one row: first SELECT customer 2 from Practice_Customer to preview it, then set Company to 'Example Corp' for that customer only.
 *Hint: Always run the same WHERE as a SELECT first. An UPDATE without WHERE changes every row.*
+SELECT *
+FROM Practice_Customer
+WHERE CustomerId = 2;
+Update Practice_Customer SET Company = 'Example Corp' 
+WHERE CustomerId = 2;
 
 **5.7** UPDATE many rows: change Country from 'USA' to 'United States' in Practice_Customer. Check how many rows should change before you run it.
+SELECT COUNT(*) 
+FROM Practice_Customer 
+WHERE Country = 'USA';
+
+UPDATE Practice_Customer 
+SET Country = 'United States' 
+WHERE Country = 'USA';
 
 **5.8** UPDATE with NULL: set State to 'N/A' wherever State is NULL in Practice_Customer.
 *Hint: Use IS NULL, not = NULL.*
+
 
 **5.9** UPDATE using an expression: add ' (new)' to the end of the name of every genre with GenreId above 25 in Practice_Genre.
 
