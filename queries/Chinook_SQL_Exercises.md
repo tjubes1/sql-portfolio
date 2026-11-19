@@ -333,20 +333,32 @@ WHERE Country = 'USA';
 
 **5.8** UPDATE with NULL: set State to 'N/A' wherever State is NULL in Practice_Customer.
 *Hint: Use IS NULL, not = NULL.*
+UPDATE Practice_Customer 
+SET State = 'N/A' 
+WHERE State IS NULL;
 
 
 **5.9** UPDATE using an expression: add ' (new)' to the end of the name of every genre with GenreId above 25 in Practice_Genre.
+UPDATE Practice_Genre SET Name = Name || ' (new)' WHERE GenreId > 25;
 
 **5.10** DELETE one row: remove GenreId 28 from Practice_Genre.
+DELETE FROM Practice_Genre 
+WHERE GenreId = 28;
 
 **5.11** DELETE with a condition: remove all customers from Brazil from Practice_Customer. Count them first.
+SELECT COUNT(*) 
+FROM Practice_Customer p 
+WHERE Country = 'Brazil';
+
+DELETE FROM Practice_Customer 
+WHERE Country = 'Brazil';
 
 **5.12** Remove the Practice_Brazil table completely. What is the difference between DELETE FROM a table and DROP TABLE?
 *Hint: DELETE removes rows but keeps the table. DROP TABLE removes the table itself.*
+DROP TABLE Practice_Brazil;
 
 **5.13** Optional, transactions: in DBeaver switch to manual commit mode, delete every row from Practice_Customer, check the count, then roll back. Confirm the rows return.
 *Hint: This is how you test risky changes safely. In auto-commit mode, a DELETE is saved immediately. In manual commit mode, DBeaver has its own Commit and Rollback buttons, so you may not need to type BEGIN.*
 
 
-## Notes to add to your repo
-After each section, write 2 to 3 sentences in `notes/` about what was tricky. Examples: why NULL needs IS NULL, why HAVING differs from WHERE, why NATURAL JOIN can surprise you, and why you should always preview an UPDATE or DELETE with a SELECT first.
+
